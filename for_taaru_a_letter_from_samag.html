@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Taaru ❤️ | A Little Corner of the Internet</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Dancing+Script:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,400&family=Quicksand:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            blush: {
+              50: '#fff5f7',
+              100: '#ffe4ea',
+              200: '#fecdd8',
+              300: '#fda4b8',
+              400: '#f47292',
+            },
+            parchment: {
+              50: '#fdfbf7',
+              100: '#f8f2e8',
+              200: '#efe4d2',
+            },
+            sage: {
+              100: '#eef4ed',
+              200: '#d7e6d5',
+              300: '#b7d0b3',
+              500: '#6f946b',
+              600: '#557552',
+            },
+            rosewood: '#7c4351',
+            dustyrose: '#c97b8b',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Quicksand"', 'sans-serif'],
+            script: ['"Dancing Script"', 'cursive'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at 20% 20%, #fff4f6 0%, #fdf8f0 45%, #eef4ed 100%);
+    }
+
+    body {
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      font-family: 'Quicksand', sans-serif;
+      color: #4f3138;
+      overflow-x: hidden;
+    }
+
+    /* Background Canvas for floating petals & confetti */
+    #petal-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Glass / Parchment Card Styling */
+    .romantic-card {
+      background: rgba(253, 251, 247, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(201, 123, 139, 0.28);
+      box-shadow:
+        0 20px 50px -15px rgba(124, 67, 81, 0.14),
+        0 4px 16px rgba(201, 123, 139, 0.08);
+    }
+
+    .letter-paper {
+      background:
+        linear-gradient(180deg, rgba(255, 252, 247, 0.96) 0%, rgba(250, 242, 232, 0.96) 100%);
+      border: 1px solid rgba(201, 123, 139, 0.35);
+      box-shadow:
+        0 25px 60px -18px rgba(124, 67, 81, 0.2),
+        inset 0 0 40px rgba(239, 228, 210, 0.55);
+    }
+
+    /* Stage Transitions */
+    .stage {
+      transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .stage-hidden {
+      display: none;
+      opacity: 0;
+      transform: translateY(24px) scale(0.98);
+    }
+    .stage-active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Shake animation for wrong riddle guess */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .shake {
+      animation: gentleShake 0.45s ease-in-out;
+    }
+
+    /* Soft glow pulse */
+    @keyframes softGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(201, 123, 139, 0.35), 0 12px 30px rgba(124, 67, 81, 0.14);
+      }
+      50% {
+        box-shadow: 0 0 28px 6px rgba(244, 114, 146, 0.28), 0 12px 30px rgba(124, 67, 81, 0.2);
+      }
+    }
+    .glow-pulse {
+      animation: softGlow 2.4s ease-in-out infinite;
+    }
+
+    /* Floating bounce */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .float-slow {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    /* Music Note Float */
+    @keyframes noteFloat {
+      0% { transform: translateY(0) rotate(-6deg); opacity: 0.9; }
+      50% { transform: translateY(-8px) rotate(8deg); opacity: 1; }
+      100% { transform: translateY(-16px) rotate(-4deg); opacity: 0; }
+    }
+    .music-note-anim {
+      animation: noteFloat 1.8s ease-in-out infinite;
+    }
+
+    /* Flower Bud & Bloom Transitions */
+    .flower-btn .petals-bloom {
+      transform-origin: 50px 55px;
+      transform: scale(0.18);
+      opacity: 0;
+      transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.55s ease;
+    }
+    .flower-btn .bud-shape {
+      transform-origin: 50px 62px;
+      transition: transform 0.55s ease, opacity 0.45s ease;
+    }
+    .flower-btn.bloomed .petals-bloom {
+      transform: scale(1);
+      opacity: 1;
+    }
+    .flower-btn.bloomed .bud-shape {
+      transform: scale(0.4);
+      opacity: 0;
+    }
+    .flower-btn:not(.bloomed):hover {
+      transform: translateY(-4px);
+    }
+
+    /* Envelope Flap Animation */
+    .envelope-flap {
+      transform-origin: top center;
+      transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .envelope-opened .envelope-flap {
+      transform: rotateX(180deg);
+    }
+    .wax-seal {
+      transition: transform 0.5s ease, opacity 0.5s ease;
+    }
+    .envelope-opened .wax-seal {
+      transform: scale(1.4) rotate(12deg);
+      opacity: 0;
+    }
+    .envelope-letter-peek {
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+    }
+    .envelope-opened .envelope-letter-peek {
+      transform: translateY(-54px);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #fdf6f0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #e8c2ca;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #d59da9;
+    }
+  </style>
+</head>
+<body class="relative antialiased selection:bg-blush-200 selection:text-rosewood">
+  <!-- Background drifting petals & celebratory confetti canvas -->
+  <canvas id="petal-canvas"></canvas>
+
+  <!-- Floating Music Player Toggle (Top-Right) -->
+  <div class="fixed top-4 right-4 z-50 flex items-center gap-2">
+    <div id="music-tooltip" class="hidden sm:block text-xs font-medium text-rosewood/80 bg-white/85 backdrop-blur-md px-3 py-1.5 rounded-full border border-blush-200 shadow-sm transition-opacity duration-500">
+      Tap for soft flute music ♪
+    </div>
+    <button
+      id="music-toggle"
+      type="button"
+      aria-label="Toggle flute background music"
+      class="relative flex items-center justify-center w-12 h-12 rounded-full bg-white/90 backdrop-blur-md border border-blush-200 shadow-md hover:shadow-lg hover:scale-105 active:scale-95 transition-all text-rosewood cursor-pointer"
+    >
+      <!-- Animated music notes when playing -->
+      <span id="music-notes" class="hidden absolute -top-2 -right-1 text-dustyrose text-xs pointer-events-none music-note-anim">♪</span>
+      <!-- Play / Pause Icons -->
+      <svg id="icon-music-off" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM3 3l18 18" />
+      </svg>
+      <svg id="icon-music-on" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden text-blush-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 py-10 sm:py-14">
+
+    <!-- ==================== STAGE 1: THE RIDDLE GATE ==================== -->
+    <section id="stage-riddle" class="stage stage-active w-full max-w-md mx-auto">
+      <div id="riddle-card" class="romantic-card relative rounded-3xl p-7 sm:p-10 text-center overflow-hidden">
+        <!-- Corner Botanical SVG Top-Left -->
+        <svg class="absolute -top-2 -left-2 w-24 h-24 text-sage-300/70 pointer-events-none" viewBox="0 0 100 100" fill="none">
+          <path d="M5,80 C15,40 40,15 80,5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          <path d="M22,52 C10,45 12,30 26,35 C30,45 26,50 22,52Z" fill="#d7e6d5" />
+          <path d="M45,28 C35,14 48,5 58,18 C56,28 50,29 45,28Z" fill="#d7e6d5" />
+          <circle cx="28" cy="24" r="5" fill="#fecdd8" />
+          <circle cx="33" cy="20" r="4" fill="#fda4b8" opacity="0.8" />
+          <circle cx="25" cy="18" r="3.5" fill="#ffe4ea" />
+        </svg>
+
+        <!-- Corner Botanical SVG Bottom-Right -->
+        <svg class="absolute -bottom-2 -right-2 w-24 h-24 text-sage-300/70 pointer-events-none rotate-180" viewBox="0 0 100 100" fill="none">
+          <path d="M5,80 C15,40 40,15 80,5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          <path d="M22,52 C10,45 12,30 26,35 C30,45 26,50 22,52Z" fill="#d7e6d5" />
+          <path d="M45,28 C35,14 48,5 58,18 C56,28 50,29 45,28Z" fill="#d7e6d5" />
+          <circle cx="28" cy="24" r="5" fill="#fecdd8" />
+          <circle cx="33" cy="20" r="4" fill="#fda4b8" opacity="0.8" />
+        </svg>
+
+        <!-- Small emblem -->
+        <div class="mx-auto mb-5 w-14 h-14 rounded-full bg-blush-50 border border-blush-200 flex items-center justify-center shadow-inner">
+          <svg class="w-7 h-7 text-dustyrose" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+          </svg>
+        </div>
+
+        <p class="font-script text-2xl text-dustyrose mb-1">A tiny riddle for my taaru</p>
+        <h1 class="font-display text-2xl sm:text-3xl font-semibold text-rosewood mb-5">
+          For Taaru ❤️
+        </h1>
+
+        <p class="font-serif italic text-lg sm:text-xl leading-relaxed text-rosewood/90 mb-7 px-2">
+          Two hearts found their rhythm beneath the winter sky,<br />
+          Write the date that is the most special to us.
+        </p>
+
+        <form id="riddle-form" class="space-y-4">
+          <div class="relative">
+            <input
+              id="date-input"
+              type="text"
+              inputmode="numeric"
+              maxlength="10"
+              placeholder="DD/MM/YYYY"
+              autocomplete="off"
+              class="w-full text-center tracking-[0.22em] text-lg font-semibold py-3.5 px-4 rounded-2xl bg-white/90 border border-blush-200 focus:border-dustyrose focus:outline-none focus:ring-4 focus:ring-blush-100 text-rosewood placeholder:text-rosewood/35 transition-all shadow-sm"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-dustyrose to-blush-400 text-white font-semibold tracking-wide shadow-md hover:shadow-lg hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer"
+          >
+            Unlock My Heart
+          </button>
+        </form>
+
+        <!-- Error feedback message -->
+        <p id="riddle-error" class="min-h-[24px] mt-4 text-sm font-medium text-blush-400 transition-opacity duration-300 opacity-0"></p>
+
+        <!-- Hint box revealed after 3 incorrect attempts -->
+        <div
+          id="riddle-hint"
+          class="hidden mt-3 p-3.5 rounded-2xl bg-sage-100/90 border border-sage-200 text-sage-600 text-sm font-medium glow-pulse transition-all duration-500"
+        >
+          ✨ <span class="font-serif italic text-base">Hint: when it all started :)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 2: ROMANTIC GARDEN ==================== -->
+    <section id="stage-garden" class="stage stage-hidden w-full max-w-3xl mx-auto text-center">
+      <div class="mb-8">
+        <p class="font-script text-3xl sm:text-4xl text-dustyrose mb-1">Welcome home, Taaru 🌸</p>
+        <h2 class="font-display text-2xl sm:text-3xl font-semibold text-rosewood mb-2">
+          Bloom Our Little Garden
+        </h2>
+        <p class="text-sm sm:text-base text-rosewood/75 max-w-md mx-auto">
+          Tap each flower bud to make it bloom and reveal a small piece of my heart. Once all four bloom, your letter will unlock.
+        </p>
+        <div class="mt-3 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/75 border border-blush-200 text-xs font-semibold text-rosewood/80 shadow-sm">
+          <span>Bloomed:</span>
+          <span id="bloom-count" class="text-dustyrose">0 / 4</span>
+        </div>
+      </div>
+
+      <!-- 4 Interactive Flower Buds Grid -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5 mb-10">
+        <!-- Flower 1: Rose -->
+        <button
+          type="button"
+          data-flower="0"
+          class="flower-btn romantic-card rounded-3xl p-4 sm:p-5 flex flex-col items-center cursor-pointer transition-all duration-300"
+        >
+          <svg class="w-24 h-24 sm:w-28 sm:h-28" viewBox="0 0 100 110" fill="none">
+            <!-- Stem & leaves -->
+            <path d="M50 62 Q48 82 50 102" stroke="#6f946b" stroke-width="3.2" stroke-linecap="round" />
+            <path d="M49 82 C34 78 30 66 42 66 C48 68 49 76 49 82Z" fill="#b7d0b3" />
+            <path d="M50 88 C65 82 69 72 57 72 C51 74 50 82 50 88Z" fill="#b7d0b3" />
+            <!-- Closed Bud -->
+            <g class="bud-shape">
+              <path d="M50 38 C39 46 39 60 50 64 C61 60 61 46 50 38Z" fill="#f47292" />
+              <path d="M42 60 C44 65 56 65 58 60 C55 56 45 56 42 60Z" fill="#6f946b" />
+            </g>
+            <!-- Bloomed Rose -->
+            <g class="petals-bloom">
+              <circle cx="50" cy="46" r="22" fill="#fda4b8" />
+              <circle cx="42" cy="44" r="14" fill="#f47292" opacity="0.85" />
+              <circle cx="58" cy="44" r="14" fill="#f47292" opacity="0.85" />
+              <circle cx="50" cy="36" r="12" fill="#fb7185" opacity="0.9" />
+              <circle cx="50" cy="47" r="10" fill="#e11d48" opacity="0.7" />
+              <path d="M45 46 C45 41 55 41 55 47 C55 52 46 53 45 48" stroke="#ffe4ea" stroke-width="2" stroke-linecap="round" />
+            </g>
+          </svg>
+          <span class="font-display font-semibold text-rosewood text-sm mt-1">Rose</span>
+          <p class="flower-note opacity-0 max-h-0 overflow-hidden transition-all duration-500 text-xs sm:text-[13px] text-rosewood/85 font-medium mt-1 leading-snug">
+            “For making me softer &amp; more human”
+          </p>
+        </button>
+
+        <!-- Flower 2: Lily -->
+        <button
+          type="button"
+          data-flower="1"
+          class="flower-btn romantic-card rounded-3xl p-4 sm:p-5 flex flex-col items-center cursor-pointer transition-all duration-300"
+        >
+          <svg class="w-24 h-24 sm:w-28 sm:h-28" viewBox="0 0 100 110" fill="none">
+            <path d="M50 62 Q52 82 50 102" stroke="#6f946b" stroke-width="3.2" stroke-linecap="round" />
+            <path d="M50 84 C36 79 30 70 43 69 C48 71 50 78 50 84Z" fill="#b7d0b3" />
+            <path d="M51 79 C65 73 70 64 58 64 C52 67 51 73 51 79Z" fill="#b7d0b3" />
+            <!-- Closed Bud -->
+            <g class="bud-shape">
+              <path d="M50 36 C41 47 42 60 50 64 C58 60 59 47 50 36Z" fill="#fef3c7" stroke="#f5c99f" stroke-width="1.2" />
+              <path d="M43 60 C46 66 54 66 57 60 C54 56 46 56 43 60Z" fill="#6f946b" />
+            </g>
+            <!-- Bloomed Lily -->
+            <g class="petals-bloom">
+              <ellipse cx="50" cy="30" rx="8" ry="18" fill="#fffaf0" stroke="#f4c2c2" stroke-width="1.2" />
+              <ellipse cx="50" cy="30" rx="8" ry="18" transform="rotate(60 50 48)" fill="#fff5f7" stroke="#f4c2c2" stroke-width="1.2" />
+              <ellipse cx="50" cy="30" rx="8" ry="18" transform="rotate(120 50 48)" fill="#fffaf0" stroke="#f4c2c2" stroke-width="1.2" />
+              <ellipse cx="50" cy="30" rx="8" ry="18" transform="rotate(180 50 48)" fill="#fff5f7" stroke="#f4c2c2" stroke-width="1.2" />
+              <ellipse cx="50" cy="30" rx="8" ry="18" transform="rotate(240 50 48)" fill="#fffaf0" stroke="#f4c2c2" stroke-width="1.2" />
+              <ellipse cx="50" cy="30" rx="8" ry="18" transform="rotate(300 50 48)" fill="#fff5f7" stroke="#f4c2c2" stroke-width="1.2" />
+              <circle cx="50" cy="48" r="6" fill="#fcd34d" />
+              <circle cx="47" cy="45" r="1.5" fill="#d97706" />
+              <circle cx="53" cy="46" r="1.5" fill="#d97706" />
+            </g>
+          </svg>
+          <span class="font-display font-semibold text-rosewood text-sm mt-1">Lily</span>
+          <p class="flower-note opacity-0 max-h-0 overflow-hidden transition-all duration-500 text-xs sm:text-[13px] text-rosewood/85 font-medium mt-1 leading-snug">
+            “For being my solid sa rock”
+          </p>
+        </button>
+
+        <!-- Flower 3: Tulip -->
+        <button
+          type="button"
+          data-flower="2"
+          class="flower-btn romantic-card rounded-3xl p-4 sm:p-5 flex flex-col items-center cursor-pointer transition-all duration-300"
+        >
+          <svg class="w-24 h-24 sm:w-28 sm:h-28" viewBox="0 0 100 110" fill="none">
+            <path d="M50 62 L50 102" stroke="#6f946b" stroke-width="3.4" stroke-linecap="round" />
+            <path d="M50 94 C33 88 28 66 36 60 C44 68 48 82 50 94Z" fill="#b7d0b3" />
+            <path d="M50 94 C67 88 72 66 64 60 C56 68 52 82 50 94Z" fill="#b7d0b3" />
+            <!-- Closed Bud -->
+            <g class="bud-shape">
+              <path d="M50 38 C42 46 42 58 50 64 C58 58 58 46 50 38Z" fill="#f9a8d4" />
+            </g>
+            <!-- Bloomed Tulip -->
+            <g class="petals-bloom">
+              <path d="M32 38 C32 58 42 66 50 66 C58 66 68 58 68 38 C64 44 58 46 50 32 C42 46 36 44 32 38Z" fill="#f472b6" />
+              <path d="M38 36 C38 56 44 64 50 64 C56 64 62 56 62 36 C56 44 53 38 50 28 C47 38 44 44 38 36Z" fill="#fbcfe8" opacity="0.85" />
+            </g>
+          </svg>
+          <span class="font-display font-semibold text-rosewood text-sm mt-1">Tulip</span>
+          <p class="flower-note opacity-0 max-h-0 overflow-hidden transition-all duration-500 text-xs sm:text-[13px] text-rosewood/85 font-medium mt-1 leading-snug">
+            “For sunny mornings &amp; winter thunderstorms”
+          </p>
+        </button>
+
+        <!-- Flower 4: Daisy -->
+        <button
+          type="button"
+          data-flower="3"
+          class="flower-btn romantic-card rounded-3xl p-4 sm:p-5 flex flex-col items-center cursor-pointer transition-all duration-300"
+        >
+          <svg class="w-24 h-24 sm:w-28 sm:h-28" viewBox="0 0 100 110" fill="none">
+            <path d="M50 62 Q49 82 50 102" stroke="#6f946b" stroke-width="3.2" stroke-linecap="round" />
+            <path d="M50 86 C37 82 32 72 44 72 C48 74 50 80 50 86Z" fill="#b7d0b3" />
+            <!-- Closed Bud -->
+            <g class="bud-shape">
+              <circle cx="50" cy="52" r="10" fill="#fde68a" />
+              <path d="M40 54 C44 64 56 64 60 54 C54 58 46 58 40 54Z" fill="#6f946b" />
+            </g>
+            <!-- Bloomed Daisy -->
+            <g class="petals-bloom">
+              <ellipse cx="50" cy="30" rx="6" ry="14" fill="#ffffff" stroke="#e5e7eb" stroke-width="1" />
+              <ellipse cx="50" cy="30" rx="6" ry="14" transform="rotate(45 50 48)" fill="#ffffff" stroke="#e5e7eb" stroke-width="1" />
+              <ellipse cx="50" cy="30" rx="6" ry="14" transform="rotate(90 50 48)" fill="#ffffff" stroke="#e5e7eb" stroke-width="1" />
+              <ellipse cx="50" cy="30" rx="6" ry="14" transform="rotate(135 50 48)" fill="#ffffff" stroke="#e5e7eb" stroke-width="1" />
+              <ellipse cx="50" cy="30" rx="6" ry="14" transform="rotate(180 50 48)" fill="#ffffff" stroke="#e5e7eb" stroke-width="1" />
+              <ellipse cx="50" cy="30" rx="6" ry="14" transform="rotate(225 50 48)" fill="#ffffff" stroke="#e5e7eb" stroke-width="1" />
+              <ellipse cx="50" cy="30" rx="6" ry="14" transform="rotate(270 50 48)" fill="#ffffff" stroke="#e5e7eb" stroke-width="1" />
+              <ellipse cx="50" cy="30" rx="6" ry="14" transform="rotate(315 50 48)" fill="#ffffff" stroke="#e5e7eb" stroke-width="1" />
+              <circle cx="50" cy="48" r="10" fill="#fbbf24" />
+            </g>
+          </svg>
+          <span class="font-display font-semibold text-rosewood text-sm mt-1">Daisy</span>
+          <p class="flower-note opacity-0 max-h-0 overflow-hidden transition-all duration-500 text-xs sm:text-[13px] text-rosewood/85 font-medium mt-1 leading-snug">
+            “For never letting me feel aadha”
+          </p>
+        </button>
+      </div>
+
+      <!-- Sealed Wax-Stamped Love Letter Envelope -->
+      <div class="flex flex-col items-center">
+        <button
+          id="envelope-btn"
+          type="button"
+          disabled
+          class="relative group w-64 sm:w-72 h-44 transition-all duration-500 opacity-55 grayscale-[35%] cursor-not-allowed focus:outline-none"
+        >
+          <!-- Letter peeking out -->
+          <div class="envelope-letter-peek absolute left-4 right-4 top-5 h-32 bg-parchment-50 border border-blush-200 rounded-xl shadow-sm flex items-center justify-center z-10">
+            <span class="font-script text-xl text-dustyrose">For Taaru...</span>
+          </div>
+
+          <!-- Envelope Body -->
+          <svg class="relative w-full h-full z-20 drop-shadow-lg" viewBox="0 0 280 180" fill="none">
+            <rect x="6" y="20" width="268" height="152" rx="14" fill="#f9ecee" stroke="#e5bfc9" stroke-width="2" />
+            <!-- Left & Right Fold Lines -->
+            <path d="M8 24 L140 108 L272 24" stroke="#e5bfc9" stroke-width="1.5" fill="none" />
+            <path d="M8 170 L110 92" stroke="#ebd0d6" stroke-width="1.5" />
+            <path d="M272 170 L170 92" stroke="#ebd0d6" stroke-width="1.5" />
+          </svg>
+
+          <!-- Envelope Top Flap -->
+          <svg class="envelope-flap absolute top-0 left-0 w-full h-full z-30 pointer-events-none" viewBox="0 0 280 180" fill="none">
+            <path d="M8 26 C8 22 11 20 15 20 L265 20 C269 20 272 22 272 26 L140 112 Z" fill="#f3d8de" stroke="#dfaeb9" stroke-width="2" stroke-linejoin="round" />
+          </svg>
+
+          <!-- Wax Seal -->
+          <div class="wax-seal absolute left-1/2 top-[56%] -translate-x-1/2 -translate-y-1/2 z-40 w-14 h-14 rounded-full bg-gradient-to-br from-blush-400 to-rosewood border-2 border-blush-200 shadow-lg flex items-center justify-center text-white">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+            </svg>
+          </div>
+        </button>
+
+        <p id="envelope-status" class="mt-4 text-sm sm:text-base font-medium text-rosewood/70 transition-all duration-500">
+          Bloom all 4 flowers to break the seal 🌷
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 3 & 4: LOVE LETTER + CHEEKY ENDING ==================== -->
+    <section id="stage-letter" class="stage stage-hidden w-full max-w-2xl mx-auto">
+      <!-- Parchment Love Letter -->
+      <article class="letter-paper relative rounded-3xl p-7 sm:p-12 mb-10 overflow-hidden">
+        <!-- Corner Floral Accents -->
+        <svg class="absolute top-0 right-0 w-28 h-28 opacity-65 pointer-events-none" viewBox="0 0 120 120" fill="none">
+          <path d="M115 20 C85 35 60 60 45 95" stroke="#b7d0b3" stroke-width="1.8" stroke-linecap="round" />
+          <circle cx="88" cy="36" r="8" fill="#fecdd8" />
+          <circle cx="96" cy="44" r="6" fill="#fda4b8" />
+          <circle cx="80" cy="44" r="5" fill="#ffe4ea" />
+          <path d="M70 58 C56 54 55 42 68 46 Z" fill="#d7e6d5" />
+        </svg>
+
+        <h1 class="font-display text-3xl sm:text-4xl font-semibold text-rosewood mb-6">
+          Hello Taaru! ❤️
+        </h1>
+
+        <div class="font-serif text-[1.12rem] sm:text-[1.22rem] leading-[1.85] text-[#472c33] space-y-5">
+          <p>I hope this little corner of the internet finds you smiling. :)</p>
+
+          <p>
+            I've been thinking about all the time I've spent with you and all the little things I've come to realise along the way. There are some things about loving you that I really want you to know.
+          </p>
+
+          <p>
+            Sometimes I think about the 19-year-old boy who came into your life, and I realise how much he still had to learn. He didn't quite know how to care for someone, how to trust completely, or how to give his heart away without holding a little of it back. He was too caught up in his own world, fighting his own battles, and perhaps a little too comfortable being on his own.
+          </p>
+
+          <p class="font-semibold italic text-rosewood text-xl sm:text-2xl py-1">
+            And then he met you.
+          </p>
+
+          <p>
+            You taught him what it means to love someone deeply. What genuine care and affection look like. What it feels like to trust someone completely, without having to think twice. I think I've grown more as a person through loving you than I ever imagined I could. You've made me softer, more understanding, more giving, and perhaps a little more human. And that's something I'll always be grateful to you for.
+          </p>
+
+          <p>
+            Somewhere along the way, your battles became mine. Your worries started bothering me, your happiness became important to me, and I found myself wanting to know everything about your day, your family, your achievements and even the most insignificant things that happened to you. I'd always thought of myself as a rather self-centred person, but you made me realise how much room I had in my heart for someone else. And honestly, discovering that has been one of the most fulfilling feelings of my life.
+          </p>
+
+          <p>
+            And amidst all the things that life has thrown at me, you've been such a beautiful source of peace. I never knew that between all the battles I was fighting, I could feel so grounded with another person. You've been my <em>solid sa rock</em>, someone I knew I could lean on, someone whose presence made things feel a little less difficult. Thank you for bringing all your lady luck to my side. Any man would be incredibly lucky to have you, and I hope you never forget how lucky I feel.
+          </p>
+
+          <p>
+            You know, Aditi, you once asked me on a call what my reasons were. I've tried articulating some of them here, but I suppose what you mean to me is so much more than I could ever fit into words. Still, I wanted to try.
+          </p>
+
+          <p>
+            I've always imagined spending my sunny mornings and winter thunderstorms with you. I imagine growing old enough to have a thousand stories to tell each other, yet never running out of things to talk about. I want the ordinary days, the unexpected adventures, the difficult phases and all the beautiful little in-betweens. Somehow, when I think about the future, I find you in all of it.
+          </p>
+
+          <p>
+            So, I also listened to <em>Iraada</em> (yes, I don't skip all of your recommendations hehe), and this thought stayed with me. That feeling of being afraid of remaining <em>aadha</em>, of looking through a crowd and wondering who you're supposed to find. I think what makes you so special to me is that, somewhere along the way, you made me feel like I wasn't looking anymore. Like after all the wandering, I had finally found someone with whom I could put my feet up and call it home.
+          </p>
+
+          <p>
+            And sometimes I wonder if that's what people mean when they talk about soulmates. Perhaps it's two people who, despite all the unpredictability of life, somehow find their way to each other. Two people who make the world feel a little less unfamiliar. I don't know what the universe has planned for us, but I know that if I had to find my way through this life all over again, I'd hope it would lead me to you.
+          </p>
+
+          <p>
+            I love you, Taaru. With all my heart. I am your man, and I hope you know that I want to be there for all of it.
+          </p>
+
+          <p>
+            And if you feel the same, well, I'm right in front of you. You can maybe give me a kiss now. :)
+          </p>
+
+          <div class="pt-6">
+            <p class="text-rosewood/90">Forever yours,</p>
+            <p class="font-script text-4xl sm:text-5xl text-dustyrose mt-1">samag</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- ==================== STAGE 4: CHEEKY ENDING CARD ==================== -->
+      <div
+        id="cheeky-card"
+        class="romantic-card relative rounded-3xl p-7 sm:p-10 text-center overflow-hidden min-h-[260px] flex flex-col items-center justify-center"
+      >
+        <div id="cheeky-prompt" class="w-full">
+          <p class="font-script text-2xl text-dustyrose mb-1">One last very important question...</p>
+          <h3 class="font-display text-2xl sm:text-3xl font-semibold text-rosewood mb-7">
+            So... what's the verdict, Aditi? 👀
+          </h3>
+
+          <div id="cheeky-arena" class="relative w-full min-h-[120px] flex flex-col sm:flex-row items-center justify-center gap-4">
+            <button
+              id="btn-yes"
+              type="button"
+              class="z-10 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-dustyrose to-blush-400 text-white font-semibold shadow-md hover:shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer"
+            >
+              Okay fine, come get your kiss 😘
+            </button>
+
+            <button
+              id="btn-no"
+              type="button"
+              class="z-10 px-6 py-3.5 rounded-2xl bg-white/90 border border-blush-200 text-rosewood font-medium shadow-sm transition-all duration-200 cursor-pointer"
+            >
+              Hmm, let me think about it...
+            </button>
+          </div>
+        </div>
+
+        <!-- Celebratory Coupon Revealed after clicking Yes -->
+        <div id="kiss-coupon" class="hidden py-2">
+          <div class="mx-auto mb-4 w-16 h-16 rounded-full bg-blush-100 flex items-center justify-center text-3xl animate-bounce">
+            😘
+          </div>
+          <p class="font-script text-3xl text-dustyrose mb-2">Yay! Official Kiss Coupon Unlocked!</p>
+          <p class="font-serif text-xl text-rosewood/90 max-w-md mx-auto leading-relaxed">
+            Redeemable immediately from <strong>samag</strong> (who is definitely smiling right now) ❤️
+          </p>
+        </div>
+      </div>
+
+      <!-- Subtle Replay Button -->
+      <div class="text-center mt-8 mb-4">
+        <button
+          id="replay-btn"
+          type="button"
+          class="text-xs font-medium text-rosewood/55 hover:text-dustyrose underline underline-offset-4 transition-colors cursor-pointer"
+        >
+          Replay from the beginning
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FLOWER MEMORY QUIZ MODAL ==================== -->
+  <div
+    id="quiz-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center px-4 py-6 bg-rosewood/30 backdrop-blur-sm transition-opacity duration-300"
+  >
+    <div class="romantic-card relative w-full max-w-lg rounded-3xl p-6 sm:p-8 shadow-2xl border border-blush-200 max-h-[90vh] overflow-y-auto">
+      <button
+        id="quiz-close"
+        type="button"
+        aria-label="Close quiz"
+        class="absolute top-4 right-4 w-9 h-9 rounded-full bg-blush-50 hover:bg-blush-100 text-rosewood flex items-center justify-center transition-colors cursor-pointer"
+      >
+        ✕
+      </button>
+
+      <p id="quiz-flower-label" class="font-script text-2xl text-dustyrose mb-1">Memory Flower</p>
+      <h3 id="quiz-question" class="font-display text-xl sm:text-2xl font-semibold text-rosewood mb-5 pr-6 leading-snug"></h3>
+
+      <!-- Dynamic Quiz Body (MCQ or Drag-and-Drop / Tap-to-Match) -->
+      <div id="quiz-body" class="space-y-3"></div>
+
+      <!-- Teasing / Success Feedback -->
+      <p id="quiz-feedback" class="min-h-[24px] mt-4 text-sm font-medium text-center transition-all duration-300"></p>
+    </div>
+  </div>
+
+  <script>
+    /* ================================================================
+       1. BACKGROUND CANVAS: DRIFTING PETALS & CELEBRATORY CONFETTI
+    ================================================================ */
+    const canvas = document.getElementById('petal-canvas');
+    const ctx = canvas.getContext('2d');
+    let width = 0;
+    let height = 0;
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    const petalColors = ['#fecdd8', '#fda4b8', '#ffe4ea', '#f7d6e0', '#e8d5c4'];
+    const petals = Array.from({ length: 26 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      size: 6 + Math.random() * 8,
+      speedY: 0.4 + Math.random() * 0.85,
+      speedX: -0.35 + Math.random() * 0.7,
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.02,
+      color: petalColors[Math.floor(Math.random() * petalColors.length)],
+      opacity: 0.4 + Math.random() * 0.4,
+    }));
+
+    const burstParticles = [];
+
+    function spawnBurst(originX = width / 2, originY = height / 2, count = 48) {
+      const colors = ['#f47292', '#fda4b8', '#fecdd8', '#fcd34d', '#b7d0b3', '#e11d48'];
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2.5 + Math.random() * 6.5;
+        burstParticles.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2.5,
+          gravity: 0.14,
+          size: 5 + Math.random() * 7,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1,
+          decay: 0.012 + Math.random() * 0.01,
+          isHeart: Math.random() > 0.45,
+          rotation: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.15,
+        });
+      }
+    }
+
+    function drawHeart(x, y, size, color, alpha, rot) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      const s = size * 0.5;
+      ctx.moveTo(0, s * 0.6);
+      ctx.bezierCurveTo(-s * 1.4, -s * 0.4, -s * 0.8, -s * 1.5, 0, -s * 0.5);
+      ctx.bezierCurveTo(s * 0.8, -s * 1.5, s * 1.4, -s * 0.4, 0, s * 0.6);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animateCanvas() {
+      ctx.clearRect(0, 0, width, height);
+
+      // Drifting background petals
+      for (const p of petals) {
+        p.y += p.speedY;
+        p.x += p.speedX + Math.sin(p.angle) * 0.3;
+        p.angle += p.spin;
+        if (p.y > height + 20) {
+          p.y = -20;
+          p.x = Math.random() * width;
+        }
+        if (p.x > width + 20) p.x = -20;
+        if (p.x < -20) p.x = width + 20;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.globalAlpha = p.opacity;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.size, p.size * 0.58, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Celebratory burst particles
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const b = burstParticles[i];
+        b.x += b.vx;
+        b.y += b.vy;
+        b.vy += b.gravity;
+        b.rotation += b.vRot;
+        b.alpha -= b.decay;
+        if (b.alpha <= 0) {
+          burstParticles.splice(i, 1);
+          continue;
+        }
+        if (b.isHeart) {
+          drawHeart(b.x, b.y, b.size * 1.5, b.color, b.alpha, b.rotation);
+        } else {
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.rotate(b.rotation);
+          ctx.globalAlpha = b.alpha;
+          ctx.fillStyle = b.color;
+          ctx.fillRect(-b.size / 2, -b.size / 3, b.size, b.size * 0.65);
+          ctx.restore();
+        }
+      }
+
+      requestAnimationFrame(animateCanvas);
+    }
+    window.addEventListener('load', () => animateCanvas());
+
+    /* ================================================================
+       2. WEB AUDIO API: SOFT ROMANTIC INDIAN-FLUTE-INSPIRED MELODY
+    ================================================================ */
+    let audioCtx = null;
+    let isPlaying = false;
+    let melodyTimer = null;
+    let noteIndex = 0;
+
+    // Gentle nostalgic pentatonic/raaga-inspired phrase (RHTDM-esque warm vibe)
+    const fluteNotes = [
+      // freq (Hz), duration (s)
+      { f: 392.00, d: 0.75 }, // G4
+      { f: 440.00, d: 0.55 }, // A4
+      { f: 493.88, d: 1.05 }, // B4
+      { f: 587.33, d: 1.25 }, // D5
+      { f: 493.88, d: 0.65 }, // B4
+      { f: 440.00, d: 1.10 }, // A4
+      { f: 0,      d: 0.35 }, // breath
+      { f: 392.00, d: 0.65 }, // G4
+      { f: 493.88, d: 0.70 }, // B4
+      { f: 523.25, d: 0.90 }, // C5
+      { f: 493.88, d: 0.65 }, // B4
+      { f: 440.00, d: 0.70 }, // A4
+      { f: 392.00, d: 1.40 }, // G4
+      { f: 0,      d: 0.55 }, // breath
+      { f: 329.63, d: 0.80 }, // E4
+      { f: 392.00, d: 0.70 }, // G4
+      { f: 440.00, d: 1.10 }, // A4
+      { f: 493.88, d: 0.85 }, // B4
+      { f: 440.00, d: 0.75 }, // A4
+      { f: 392.00, d: 1.50 }, // G4
+      { f: 0,      d: 0.65 }, // breath
+    ];
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playFluteTone(freq, duration) {
+      if (!audioCtx || freq <= 0) return;
+      const now = audioCtx.currentTime;
+
+      const osc = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+
+      // Soft flute timbre: sine + subtle triangle harmonic
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(freq * 2, now);
+
+      // Gentle vibrato for airy flute feel
+      const lfo = audioCtx.createOscillator();
+      const lfoGain = audioCtx.createGain();
+      lfo.frequency.setValueAtTime(4.8, now);
+      lfoGain.gain.setValueAtTime(2.6, now);
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc.frequency);
+      lfo.start(now);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1150, now);
+
+      // Soft harmonic mix
+      const overtoneGain = audioCtx.createGain();
+      overtoneGain.gain.setValueAtTime(0.06, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.085, now + 0.16);
+      gain.gain.exponentialRampToValueAtTime(0.055, now + duration * 0.72);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(filter);
+      osc2.connect(overtoneGain);
+      overtoneGain.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      osc2.start(now);
+      osc.stop(now + duration + 0.05);
+      osc2.stop(now + duration + 0.05);
+      lfo.stop(now + duration + 0.05);
+    }
+
+    function scheduleNextNote() {
+      if (!isPlaying) return;
+      const n = fluteNotes[noteIndex];
+      playFluteTone(n.f, n.d);
+      noteIndex = (noteIndex + 1) % fluteNotes.length;
+      melodyTimer = setTimeout(scheduleNextNote, n.d * 1000);
+    }
+
+    const musicToggle = document.getElementById('music-toggle');
+    const iconMusicOn = document.getElementById('icon-music-on');
+    const iconMusicOff = document.getElementById('icon-music-off');
+    const musicNotes = document.getElementById('music-notes');
+    const musicTooltip = document.getElementById('music-tooltip');
+
+    function setMusicState(play) {
+      initAudio();
+      if (!audioCtx) return;
+      isPlaying = play;
+      if (isPlaying) {
+        iconMusicOn.classList.remove('hidden');
+        iconMusicOff.classList.add('hidden');
+        musicNotes.classList.remove('hidden');
+        if (musicTooltip) musicTooltip.style.opacity = '0';
+        clearTimeout(melodyTimer);
+        scheduleNextNote();
+      } else {
+        iconMusicOn.classList.add('hidden');
+        iconMusicOff.classList.remove('hidden');
+        musicNotes.classList.add('hidden');
+        clearTimeout(melodyTimer);
+      }
+    }
+
+    musicToggle.addEventListener('click', () => {
+      setMusicState(!isPlaying);
+    });
+
+    /* ================================================================
+       3. STAGE SWITCHING HELPER
+    ================================================================ */
+    function showStage(stageId) {
+      const stages = ['stage-riddle', 'stage-garden', 'stage-letter'];
+      stages.forEach((id) => {
+        const el = document.getElementById(id);
+        if (id === stageId) {
+          el.classList.remove('stage-hidden');
+          el.classList.add('stage-active');
+        } else {
+          el.classList.remove('stage-active');
+          el.classList.add('stage-hidden');
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ================================================================
+       4. STAGE 1: RIDDLE GATE LOGIC
+    ================================================================ */
+    const riddleForm = document.getElementById('riddle-form');
+    const dateInput = document.getElementById('date-input');
+    const riddleCard = document.getElementById('riddle-card');
+    const riddleError = document.getElementById('riddle-error');
+    const riddleHint = document.getElementById('riddle-hint');
+
+    let wrongAttempts = 0;
+    const wrongMessages = [
+      'Not quite, try again! ❤️',
+      'Hmm, think a little closer...',
+      'Almost there, my love! Look at the hint below ✨',
+    ];
+
+    // Auto-slash formatting for DD/MM/YYYY
+    dateInput.addEventListener('input', (e) => {
+      let digits = e.target.value.replace(/\D/g, '').slice(0, 8);
+      if (digits.length >= 5) {
+        e.target.value = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+      } else if (digits.length >= 3) {
+        e.target.value = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+      } else {
+        e.target.value = digits;
+      }
+    });
+
+    riddleForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const value = dateInput.value.trim();
+
+      if (value === '01/01/2024') {
+        riddleError.style.opacity = '0';
+        spawnBurst(width / 2, height / 2, 55);
+        if (!isPlaying) setMusicState(true);
+        setTimeout(() => showStage('stage-garden'), 450);
+      } else {
+        wrongAttempts++;
+        riddleCard.classList.remove('shake');
+        void riddleCard.offsetWidth; // trigger reflow
+        riddleCard.classList.add('shake');
+
+        const msg = wrongMessages[Math.min(wrongAttempts - 1, wrongMessages.length - 1)];
+        riddleError.textContent = msg;
+        riddleError.style.opacity = '1';
+
+        if (wrongAttempts >= 3) {
+          riddleHint.classList.remove('hidden');
+        }
+      }
+    });
+
+    /* ================================================================
+       5. STAGE 2: BLOOM THE GARDEN, MEMORY QUIZZES & ENVELOPE
+    ================================================================ */
+    const flowerBtns = document.querySelectorAll('.flower-btn');
+    const bloomCountEl = document.getElementById('bloom-count');
+    const envelopeBtn = document.getElementById('envelope-btn');
+    const envelopeStatus = document.getElementById('envelope-status');
+    const bloomedSet = new Set();
+
+    const quizModal = document.getElementById('quiz-modal');
+    const quizClose = document.getElementById('quiz-close');
+    const quizFlowerLabel = document.getElementById('quiz-flower-label');
+    const quizQuestion = document.getElementById('quiz-question');
+    const quizBody = document.getElementById('quiz-body');
+    const quizFeedback = document.getElementById('quiz-feedback');
+
+    let activeFlowerIdx = null;
+    let activeFlowerBtn = null;
+
+    const flowerQuizzes = {
+      '0': {
+        label: 'Rose • Memory 1',
+        type: 'mcq',
+        question: 'When I first saw you, what do you think I secretly thought?',
+        options: [
+          { key: 'A', text: 'I got anxious by your aura as you were way out of my league.' },
+          { key: 'B', text: 'I have to make her mine.' },
+          { key: 'C', text: 'Wow, great tits hehe.' },
+          { key: 'D', text: 'All of the above' },
+        ],
+        correct: 'D',
+        tease: 'Nice try, miss — honestly it was a little bit of everything! 😉',
+        success: 'Correct! Every single one of those crossed my mind ❤️',
+      },
+      '1': {
+        label: 'Lily • Memory 2',
+        type: 'match',
+        question: 'Where was our first kiss, and where was our actual first kiss? (Drag the correct answer to the correct place!)',
+        choices: ['IMS', 'Roots'],
+        slots: [
+          { id: 'slot-first', label: 'Our first kiss', answer: 'IMS' },
+          { id: 'slot-actual', label: 'Our actual first kiss', answer: 'Roots' },
+        ],
+        tease: 'Hehe almost! Think about which one was where 😉',
+        success: 'You remembered! IMS & Roots forever 🤍',
+      },
+      '2': {
+        label: 'Tulip • Memory 3',
+        type: 'mcq',
+        question: 'What do I like the most about you?',
+        options: [
+          { key: 'A', text: 'Your considerable strength.' },
+          { key: 'B', text: 'Your bhai wala bindas aura.' },
+          { key: 'C', text: 'Your Sindhi — maa takhe dadho pyaar kardo aa.' },
+          { key: 'D', text: 'All of the above' },
+        ],
+        correct: 'D',
+        tease: 'You really think I could pick just one thing about you? 😉',
+        success: 'Always all of the above, Taaru! 🌷',
+      },
+      '3': {
+        label: 'Daisy • Memory 4',
+        type: 'mcq',
+        question: 'What are my intentions with you?',
+        options: [
+          { key: 'A', text: 'Setting up a cosy place with all the warm memories we call our Aashiyana.' },
+          { key: 'B', text: 'Travelling everywhere and clicking so many awesome pics of you.' },
+          { key: 'C', text: 'Beach wedding!' },
+          { key: 'D', text: 'All of the above' },
+        ],
+        correct: 'D',
+        tease: 'Close, miss! Think bigger — I want all of it with you 😉',
+        success: 'Yes! Our Aashiyana, adventures & beach wedding 🌼',
+      },
+    };
+
+    function bloomFlower(idx, btn) {
+      if (bloomedSet.has(idx)) return;
+      bloomedSet.add(idx);
+      btn.classList.add('bloomed');
+
+      const note = btn.querySelector('.flower-note');
+      if (note) {
+        note.classList.remove('opacity-0', 'max-h-0');
+        note.classList.add('opacity-100', 'max-h-24');
+      }
+
+      const rect = btn.getBoundingClientRect();
+      spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 22);
+
+      bloomCountEl.textContent = `${bloomedSet.size} / 4`;
+
+      if (bloomedSet.size === 4) {
+        envelopeBtn.disabled = false;
+        envelopeBtn.classList.remove('opacity-55', 'grayscale-[35%]', 'cursor-not-allowed');
+        envelopeBtn.classList.add('cursor-pointer', 'float-slow');
+        envelopeStatus.textContent = 'You unlocked my heart — tap to open your letter 💌';
+        envelopeStatus.classList.add('text-dustyrose', 'font-semibold');
+      }
+    }
+
+    function closeQuizModal() {
+      quizModal.classList.add('hidden');
+      quizModal.classList.remove('flex');
+    }
+
+    quizClose.addEventListener('click', closeQuizModal);
+    quizModal.addEventListener('click', (e) => {
+      if (e.target === quizModal) closeQuizModal();
+    });
+
+    function openQuizModal(idx, btn) {
+      const data = flowerQuizzes[idx];
+      if (!data) return;
+      activeFlowerIdx = idx;
+      activeFlowerBtn = btn;
+
+      quizFlowerLabel.textContent = data.label;
+      quizQuestion.textContent = data.question;
+      quizFeedback.textContent = '';
+      quizFeedback.className = 'min-h-[24px] mt-4 text-sm font-medium text-center transition-all duration-300';
+      quizBody.innerHTML = '';
+
+      if (data.type === 'mcq') {
+        data.options.forEach((opt) => {
+          const optBtn = document.createElement('button');
+          optBtn.type = 'button';
+          optBtn.className =
+            'w-full text-left p-3.5 sm:p-4 rounded-2xl bg-white/90 hover:bg-blush-50 border border-blush-200 hover:border-dustyrose text-rosewood text-sm sm:text-base transition-all shadow-sm cursor-pointer flex items-start gap-3';
+          optBtn.innerHTML = `<span class="font-display font-bold text-dustyrose shrink-0">${opt.key}.)</span><span>${opt.text}</span>`;
+
+          optBtn.addEventListener('click', () => {
+            if (opt.key === data.correct) {
+              optBtn.classList.add('bg-sage-100', 'border-sage-500', 'text-sage-600');
+              quizFeedback.textContent = data.success;
+              quizFeedback.classList.add('text-sage-600', 'font-semibold');
+              bloomFlower(idx, btn);
+              setTimeout(closeQuizModal, 1100);
+            } else {
+              optBtn.classList.add('shake', 'bg-blush-50', 'border-blush-400');
+              setTimeout(() => optBtn.classList.remove('shake'), 450);
+              quizFeedback.textContent = data.tease;
+              quizFeedback.classList.add('text-blush-400');
+            }
+          });
+          quizBody.appendChild(optBtn);
+        });
+      } else if (data.type === 'match') {
+        // Hybrid Drag-and-Drop + Tap-to-Match for desktop & mobile
+        let selectedChoice = null;
+        const placements = {};
+
+        const helper = document.createElement('p');
+        helper.className = 'text-xs text-rosewood/65 text-center mb-2';
+        helper.textContent = 'Drag each place into its box — or tap a place, then tap a box 💕';
+        quizBody.appendChild(helper);
+
+        // Draggable / Tappable Choices Row
+        const choicesRow = document.createElement('div');
+        choicesRow.className = 'flex items-center justify-center gap-3 mb-4';
+        const choiceEls = {};
+
+        data.choices.forEach((choice) => {
+          const chip = document.createElement('div');
+          chip.textContent = choice;
+          chip.draggable = true;
+          chip.className =
+            'px-5 py-2.5 rounded-full bg-gradient-to-r from-blush-100 to-parchment-100 border-2 border-dustyrose/40 text-rosewood font-semibold text-sm shadow-sm cursor-grab active:cursor-grabbing select-none transition-all hover:scale-105';
+
+          chip.addEventListener('dragstart', (e) => {
+            selectedChoice = choice;
+            e.dataTransfer.setData('text/plain', choice);
+          });
+
+          chip.addEventListener('click', () => {
+            selectedChoice = choice;
+            Object.values(choiceEls).forEach((el) =>
+              el.classList.remove('ring-4', 'ring-blush-200', 'border-blush-400')
+            );
+            chip.classList.add('ring-4', 'ring-blush-200', 'border-blush-400');
+          });
+
+          choiceEls[choice] = chip;
+          choicesRow.appendChild(chip);
+        });
+        quizBody.appendChild(choicesRow);
+
+        // Drop Slots
+        const slotsWrap = document.createElement('div');
+        slotsWrap.className = 'space-y-3';
+
+        function assignSlot(slotObj, slotValueEl, value) {
+          if (!value) return;
+          // Clear previous slot if same value was used
+          Object.keys(placements).forEach((k) => {
+            if (placements[k] === value && k !== slotObj.id) {
+              delete placements[k];
+              const otherEl = document.getElementById(`val-${k}`);
+              if (otherEl) otherEl.textContent = 'Drop here';
+            }
+          });
+          placements[slotObj.id] = value;
+          slotValueEl.textContent = value;
+          slotValueEl.classList.remove('text-rosewood/40', 'italic');
+          slotValueEl.classList.add('text-dustyrose', 'font-bold');
+
+          // Reset selection ring
+          selectedChoice = null;
+          Object.values(choiceEls).forEach((el) =>
+            el.classList.remove('ring-4', 'ring-blush-200', 'border-blush-400')
+          );
+
+          // Auto-check when both slots filled
+          if (Object.keys(placements).length === data.slots.length) {
+            const allCorrect = data.slots.every((s) => placements[s.id] === s.answer);
+            if (allCorrect) {
+              quizFeedback.textContent = data.success;
+              quizFeedback.classList.remove('text-blush-400');
+              quizFeedback.classList.add('text-sage-600', 'font-semibold');
+              bloomFlower(idx, btn);
+              setTimeout(closeQuizModal, 1200);
+            } else {
+              quizFeedback.textContent = data.tease;
+              quizFeedback.classList.remove('text-sage-600');
+              quizFeedback.classList.add('text-blush-400');
+              slotsWrap.classList.add('shake');
+              setTimeout(() => slotsWrap.classList.remove('shake'), 450);
+            }
+          }
+        }
+
+        data.slots.forEach((slotObj) => {
+          const slotRow = document.createElement('div');
+          slotRow.className =
+            'flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/90 border-2 border-dashed border-blush-300 hover:border-dustyrose transition-all cursor-pointer';
+
+          const labelEl = document.createElement('span');
+          labelEl.className = 'font-medium text-rosewood text-sm sm:text-base';
+          labelEl.textContent = slotObj.label;
+
+          const valueEl = document.createElement('span');
+          valueEl.id = `val-${slotObj.id}`;
+          valueEl.className = 'px-4 py-1.5 rounded-xl bg-blush-50 text-rosewood/40 italic text-sm min-w-[84px] text-center border border-blush-100';
+          valueEl.textContent = 'Drop here';
+
+          slotRow.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            slotRow.classList.add('bg-blush-50', 'border-dustyrose');
+          });
+          slotRow.addEventListener('dragleave', () => {
+            slotRow.classList.remove('bg-blush-50', 'border-dustyrose');
+          });
+          slotRow.addEventListener('drop', (e) => {
+            e.preventDefault();
+            slotRow.classList.remove('bg-blush-50', 'border-dustyrose');
+            const val = e.dataTransfer.getData('text/plain') || selectedChoice;
+            assignSlot(slotObj, valueEl, val);
+          });
+          slotRow.addEventListener('click', () => {
+            if (selectedChoice) {
+              assignSlot(slotObj, valueEl, selectedChoice);
+            }
+          });
+
+          slotRow.appendChild(labelEl);
+          slotRow.appendChild(valueEl);
+          slotsWrap.appendChild(slotRow);
+        });
+
+        quizBody.appendChild(slotsWrap);
+      }
+
+      quizModal.classList.remove('hidden');
+      quizModal.classList.add('flex');
+    }
+
+    flowerBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = btn.getAttribute('data-flower');
+        if (bloomedSet.has(idx)) return;
+        openQuizModal(idx, btn);
+      });
+    });
+
+    envelopeBtn.addEventListener('click', () => {
+      if (bloomedSet.size < 4) return;
+      envelopeBtn.classList.remove('float-slow');
+      envelopeBtn.classList.add('envelope-opened');
+      spawnBurst(width / 2, height * 0.6, 45);
+      setTimeout(() => {
+        showStage('stage-letter');
+      }, 950);
+    });
+
+    /* ================================================================
+       6. STAGE 4: CHEEKY RUNAWAY BUTTON & KISS COUPON
+    ================================================================ */
+    const btnYes = document.getElementById('btn-yes');
+    const btnNo = document.getElementById('btn-no');
+    const cheekyArena = document.getElementById('cheeky-arena');
+    const cheekyPrompt = document.getElementById('cheeky-prompt');
+    const kissCoupon = document.getElementById('kiss-coupon');
+    const replayBtn = document.getElementById('replay-btn');
+
+    const runawayTexts = [
+      'Are you sure? 🥺',
+      'Nice try hehe',
+      "You can't escape!",
+      'Wrong button Taaru!',
+      'Still waiting for that kiss ;)',
+    ];
+    let dodgeCount = 0;
+
+    function dodgeButton() {
+      const arenaRect = cheekyArena.getBoundingClientRect();
+      const btnRect = btnNo.getBoundingClientRect();
+      const maxX = Math.max(0, arenaRect.width - btnRect.width - 8);
+      const maxY = Math.max(0, arenaRect.height - btnRect.height - 8);
+
+      btnNo.style.position = 'absolute';
+      const randX = Math.floor(Math.random() * maxX);
+      const randY = Math.floor(Math.random() * maxY);
+      btnNo.style.left = `${randX}px`;
+      btnNo.style.top = `${randY}px`;
+
+      btnNo.textContent = runawayTexts[dodgeCount % runawayTexts.length];
+      dodgeCount++;
+    }
+
+    btnNo.addEventListener('mouseenter', dodgeButton);
+    btnNo.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      dodgeButton();
+    });
+    btnNo.addEventListener('click', (e) => {
+      e.preventDefault();
+      dodgeButton();
+    });
+
+    btnYes.addEventListener('click', () => {
+      spawnBurst(width * 0.3, height * 0.5, 40);
+      spawnBurst(width * 0.7, height * 0.5, 40);
+      setTimeout(() => spawnBurst(width * 0.5, height * 0.35, 50), 250);
+      cheekyPrompt.classList.add('hidden');
+      kissCoupon.classList.remove('hidden');
+    });
+
+    replayBtn.addEventListener('click', () => {
+      // Reset riddle
+      dateInput.value = '';
+      wrongAttempts = 0;
+      riddleError.style.opacity = '0';
+      riddleHint.classList.add('hidden');
+
+      // Reset garden
+      bloomedSet.clear();
+      bloomCountEl.textContent = '0 / 4';
+      flowerBtns.forEach((btn) => {
+        btn.classList.remove('bloomed');
+        const note = btn.querySelector('.flower-note');
+        if (note) {
+          note.classList.add('opacity-0', 'max-h-0');
+          note.classList.remove('opacity-100', 'max-h-24');
+        }
+      });
+
+      // Reset envelope
+      envelopeBtn.disabled = true;
+      envelopeBtn.classList.remove('envelope-opened', 'cursor-pointer', 'float-slow');
+      envelopeBtn.classList.add('opacity-55', 'grayscale-[35%]', 'cursor-not-allowed');
+      envelopeStatus.textContent = 'Bloom all 4 flowers to break the seal 🌷';
+      envelopeStatus.classList.remove('text-dustyrose', 'font-semibold');
+
+      // Reset cheeky ending
+      cheekyPrompt.classList.remove('hidden');
+      kissCoupon.classList.add('hidden');
+      btnNo.style.position = 'static';
+      btnNo.textContent = 'Hmm, let me think about it...';
+      dodgeCount = 0;
+
+      showStage('stage-riddle');
+    });
+  </script>
+</body>
+</html>
